@@ -22,7 +22,8 @@ app.use(
   cors({
     origin: [
       'http://localhost:5173',
-      'http://127.0.0.1:5173'
+      'http://127.0.0.1:5173',
+      'https://smart-campus-system-hazel.vercel.app'
     ],
     credentials: true
   })
@@ -47,3 +48,5 @@ app.use('/api/users', userRoutes);
 app.use(errorHandler);
 
 export default app;
+
+
