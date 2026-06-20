@@ -23,7 +23,8 @@ app.use(
     origin: [
       'http://localhost:5173',
       'http://127.0.0.1:5173',
-      'https://smart-campus-system-hazel.vercel.app'
+      'https://smart-campus-system-hazel.vercel.app',
+      'https://smart-campus-system-git-main-smart-campus2.vercel.app'
     ],
     credentials: true
   })
