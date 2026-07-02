@@ -2,10 +2,10 @@ import app from './app.js';
 import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { startReminderJob } from './jobs/reminderJob.js';
-import { ensureSuperAdmin } from './services/bootstrap.service.js';
+import { ensureDemoUsers } from './services/bootstrap.service.js';
 
 await connectDB();
-await ensureSuperAdmin();
+await ensureDemoUsers();
 
 const server = app.listen(env.PORT, () => {
   console.log(`API running on port ${env.PORT}`);
@@ -20,3 +20,4 @@ server.on('error', (error) => {
 
   throw error;
 });
+
