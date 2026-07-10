@@ -74,6 +74,7 @@ async function buildScopedFilter(req) {
   if (req.query.category) filter.category = req.query.category;
   if (req.query.eventType) filter.eventType = req.query.eventType;
   if (req.query.status && req.user?.role !== 'STUDENT') filter.status = req.query.status;
+  if (req.user && req.user.role !== 'STUDENT' && !req.query.status) filter.status = { $ne: 'ARCHIVED' };
   if (req.query.society && req.user?.role !== 'SOCIETY_ADMIN') filter.society = req.query.society;
   if (req.query.q) {
     const regex = new RegExp(escapeRegex(req.query.q), 'i');
@@ -175,8 +176,7 @@ export async function deleteEvent(req, res, next) {
     if (!event) throw createError('Event not found', 404);
     const society = await ensureSocietyAdmin(req.user, event.society);
     if (!society) throw createError('You can delete events only for societies assigned to you', 403);
-    event.status = 'ARCHIVED';
-    await event.save();
+    await event.deleteOne();
     await invalidateCache('events:');
     res.json({ event });
   } catch (error) {

@@ -28,14 +28,23 @@ const societyAdminSchema = z.object({
 export async function listSocieties(req, res, next) {
   try {
     const filter = { isActive: true };
+    const isSocietyAdmin = req.user?.role === 'SOCIETY_ADMIN';
 
-    if (req.user?.role === 'SOCIETY_ADMIN') {
+    if (isSocietyAdmin) {
       filter.admins = req.user._id;
     }
 
     const societies = await Society.find(filter)
       .sort({ name: 1 })
       .populate('admins', 'name email role');
+
+    if (isSocietyAdmin && societies.length === 0) {
+      res.json({
+        societies,
+        message: 'No society is linked to this account. Contact a super admin to assign your society.'
+      });
+      return;
+    }
 
     res.json({ societies });
   } catch (error) {

@@ -1,8 +1,13 @@
 export function errorHandler(err, _req, res, _next) {
   if (err.name === 'ZodError') {
+    const errors = err.errors.map((error) => ({
+      ...error,
+      field: error.path.join('.')
+    }));
+
     return res.status(400).json({
       message: 'Validation failed',
-      errors: err.errors
+      errors
     });
   }
 

@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
+import { Society } from '../modules/societies/society.model.js';
 import { User } from '../modules/users/user.model.js';
 
 const demoUsers = [
@@ -14,13 +15,15 @@ const demoUsers = [
     name: 'Coding Club Admin',
     email: 'codingadmin@college.com',
     password: 'Admin@123',
-    role: 'SOCIETY_ADMIN'
+    role: 'SOCIETY_ADMIN',
+    society: 'Coding Club'
   },
   {
     name: 'Cultural Society Admin',
     email: 'cultureadmin@college.com',
     password: 'Admin@123',
-    role: 'SOCIETY_ADMIN'
+    role: 'SOCIETY_ADMIN',
+    society: 'Cultural Society'
   },
   {
     name: 'Demo Student',
@@ -34,13 +37,30 @@ const demoUsers = [
   }
 ];
 
+const demoSocieties = [
+  {
+    name: 'Coding Club',
+    description: 'Technical events, hackathons, and coding contests.',
+    category: 'TECHNICAL',
+    contactEmail: 'codingadmin@college.com'
+  },
+  {
+    name: 'Cultural Society',
+    description: 'Music, dance, theatre, and campus cultural festivals.',
+    category: 'CULTURAL',
+    contactEmail: 'cultureadmin@college.com'
+  }
+];
+
 export async function ensureDemoUsers() {
   if (!mongoose.connection.readyState) return;
+
+  const usersByEmail = new Map();
 
   for (const account of demoUsers) {
     const passwordHash = await bcrypt.hash(account.password, 12);
 
-    await User.findOneAndUpdate(
+    const user = await User.findOneAndUpdate(
       { email: account.email },
       {
         ...account,
@@ -52,7 +72,30 @@ export async function ensureDemoUsers() {
         setDefaultsOnInsert: true
       }
     );
+
+    usersByEmail.set(account.email, user);
   }
 
-  console.log('Demo users are ready.');
+  for (const society of demoSocieties) {
+    const adminAccount = demoUsers.find((account) => account.society === society.name);
+    const admin = adminAccount ? usersByEmail.get(adminAccount.email) : null;
+
+    await Society.findOneAndUpdate(
+      { name: society.name },
+      {
+        $set: {
+          ...society,
+          isActive: true
+        },
+        ...(admin ? { $addToSet: { admins: admin._id } } : {}),
+      },
+      {
+        upsert: true,
+        new: true,
+        setDefaultsOnInsert: true
+      }
+    );
+  }
+
+  console.log('Demo users and societies are ready.');
 }

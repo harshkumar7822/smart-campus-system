@@ -30,7 +30,7 @@ app.use(
   })
 );app.use(express.json({ limit: '1mb' }));
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 1000 }));
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'smart-campus-api' });
@@ -49,5 +49,4 @@ app.use('/api/users', userRoutes);
 app.use(errorHandler);
 
 export default app;
-
 

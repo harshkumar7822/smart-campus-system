@@ -1,6 +1,11 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
@@ -28,3 +33,6 @@ if (!env.MONGODB_URI) {
 if (!env.JWT_SECRET) {
   console.warn('JWT_SECRET is not set.');
 }
+
+
+console.log("Mongo URI:", env.MONGODB_URI);

@@ -18,15 +18,18 @@ export async function connectDB() {
   }
 
   try {
-    await mongoose.connect(env.MONGODB_URI);
-    console.log('MongoDB connected');
+await mongoose.connect(env.MONGODB_URI, {
+  family: 4
+});
+    console.log(`MongoDB connected: ${mongoose.connection.name}`);
   } catch (error) {
-    if (env.NODE_ENV !== 'production') {
-      console.warn(`MongoDB connection failed: ${error.message}`);
-      console.warn('API started without database. Add a valid MONGODB_URI in server/.env.');
-      return;
-    }
-
-    throw error;
+    console.error("========== FULL ERROR ==========");
+    console.error(error);
+    console.error("Name:", error.name);
+    console.error("Message:", error.message);
+    console.error("Code:", error.code);
+    console.error("Cause:", error.cause);
+    console.error("Stack:", error.stack);
+    return;
   }
 }
